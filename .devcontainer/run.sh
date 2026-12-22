@@ -5,6 +5,7 @@
 set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
+rm -rf demo/shots
 mkdir -p demo/shots
 LOG=demo/log.txt
 : > "$LOG"
