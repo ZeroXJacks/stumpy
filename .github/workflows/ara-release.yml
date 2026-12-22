@@ -95,7 +95,7 @@ jobs:
           CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER: x86_64-w64-mingw32-clang
         run: |
           set -e
-          export RUSTFLAGS="-L $(cat /tmp/mingw-libdir)"
+          export CARGO_TARGET_X86_64_PC_WINDOWS_GNU_RUSTFLAGS="-L $(cat /tmp/mingw-libdir)"
           rustup target add x86_64-pc-windows-gnu
           ./scripts/build-release.sh x86_64-pc-windows-gnu
           rm -rf winpkg && mkdir -p winpkg
