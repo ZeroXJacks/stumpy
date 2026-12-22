@@ -1,5 +1,8 @@
 name: ara ui run
 on:
+  push:
+    paths:
+      - ".trigger-ara-ui-run"
   workflow_dispatch:
 permissions:
   contents: write
