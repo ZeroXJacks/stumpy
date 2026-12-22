@@ -77,21 +77,25 @@ jobs:
           git checkout --quiet ${{ needs.gate.outputs.commit }}
           git log --oneline -1
           grep -m1 '^version' Cargo.toml
-      - name: llvm-mingw
+      - name: llvm-mingw and the gcc runtime it links against
         run: |
           set -e
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gcc-mingw-w64-x86-64
           curl -sSL -o llvm.tar.xz https://github.com/mstorsjo/llvm-mingw/releases/download/20261215/llvm-mingw-20261215-ucrt-ubuntu-22.04-x86_64.tar.xz
           tar xf llvm.tar.xz
           echo "$PWD/llvm-mingw-20261215-ucrt-ubuntu-22.04-x86_64/bin" >> "$GITHUB_PATH"
+          dirname "$(find /usr/lib/gcc/x86_64-w64-mingw32 -name libgcc.a | head -1)" > /tmp/mingw-libdir
+          echo "gcc runtime at $(cat /tmp/mingw-libdir)"
       - name: build and package
         working-directory: src
         env:
           ARA_SKIP_CHECK: "1"
           ARA_RELEASE_PUBKEY: ba1f8695274ed3efe199c4e914a2fddc774a2d62e6ec249f22725d0269846006
           CARGO_TARGET_X86_64_PC_WINDOWS_GNU_LINKER: x86_64-w64-mingw32-clang
-          RUSTFLAGS: -L ${{ github.workspace }}/llvm-mingw-20261215-ucrt-ubuntu-22.04-x86_64/x86_64-w64-mingw32/lib
         run: |
           set -e
+          export RUSTFLAGS="-L $(cat /tmp/mingw-libdir)"
           rustup target add x86_64-pc-windows-gnu
           ./scripts/build-release.sh x86_64-pc-windows-gnu
           rm -rf winpkg && mkdir -p winpkg
