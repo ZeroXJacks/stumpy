@@ -101,33 +101,37 @@ def main():
         time.sleep(4)
         log("title:", page.title())
 
-        # first run: pick what we came for, install what it offers, say hello
+        # first run: pick what we came for, then press whatever the card
+        # offers next (set it up, say hello) until it is done with us.
         if visible(page, "#firstrun-card"):
             shot(page, "01-firstrun-intent")
             click_text(page, "Work on code")
             time.sleep(3)
             shot(page, "02-firstrun-plan")
-            for label in ("Install", "Download", "Start"):
-                if click_text(page, label):
-                    log("first run clicked", label)
-                    break
             t0 = time.time()
-            while time.time() - t0 < 900:
-                if not visible(page, "#firstrun-card"):
-                    break
-                if click_text(page, "Hello") or click_text(page, "Start a chat"):
-                    log("first run: greeting")
-                    break
+            n = 0
+            last = ("", 0)
+            while time.time() - t0 < 1800 and visible(page, "#firstrun-card"):
+                try:
+                    btn = page.locator("#firstrun-card .primary").first
+                    if btn.is_visible(timeout=1000):
+                        label = btn.inner_text().strip()
+                        if label == last[0] and time.time() - last[1] < 25:
+                            time.sleep(5)
+                            continue
+                        btn.click()
+                        last = (label, time.time())
+                        n += 1
+                        log("first run: clicked", label)
+                        shot(page, f"03-firstrun-step{n}")
+                        time.sleep(8)
+                        continue
+                except Exception as e:
+                    log("firstrun click err", str(e)[:120])
                 time.sleep(5)
-            shot(page, "03-firstrun-after")
+            shot(page, "04-firstrun-after")
             settle(page, limit=600, tag="hello")
-
-        if visible(page, "#isolnote-ok"):
-            page.locator("#isolnote-ok").first.click()
-            time.sleep(1)
-        page.locator("#tab-home").first.click()
-        time.sleep(2)
-        shot(page, "04-home")
+        log("model chip:", page.evaluate("(document.querySelector('#chip-model-simple')||{}).innerText || (document.querySelector('#model')||{}).innerText || '?'"))
 
         # turn 1: the real task
         work = os.environ.get("WORK", "work")
