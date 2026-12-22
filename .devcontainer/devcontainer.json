@@ -1,0 +1,10 @@
+{
+  "name": "ara ui demo run",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
+  },
+  "postCreateCommand": "bash .devcontainer/run.sh",
+  "postStartCommand": "bash .devcontainer/run.sh",
+  "hostRequirements": { "cpus": 4, "memory": "16gb" }
+}
