@@ -28,7 +28,11 @@ jobs:
           ARA_CHECK_PROFILE: debug
         run: |
           set -e
-          scripts/land.sh
+          if git merge-base --is-ancestor HEAD origin/main; then
+            echo "already landed: $(git rev-parse HEAD) is on origin/main, so the gate has nothing to push"
+          else
+            scripts/land.sh
+          fi
           echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           git log --oneline -1
   linux:
