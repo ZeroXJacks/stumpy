@@ -46,6 +46,10 @@ export WORK="$HOME/work"
 # Settings) are the developer view of the same product; a person picks it in
 # Settings > Experience.
 ara config set mode dev || true
+# a 4-core box cannot finish a turn on the biggest model it will happily
+# install: pin the 1.5B, which is the floor main asked for.
+ara model install qwen2.5-1.5b || true
+ara model use qwen2.5-1.5b || true
 ara --version 2>/dev/null || true
 
 # ---- the material the task works on --------------------------------------
@@ -94,6 +98,8 @@ ara sessions || true
 echo "=== sandbox ==="
 ara sandbox || true
 cp -r "$HOME/.local/share/ara" demo/ara-state 2>/dev/null || true
+# the weights are 5 GB and prove nothing: keep them out of the artifact
+rm -rf demo/ara-state/models demo/dl/*.tar.gz demo/dl/ara demo/dl/icons
 
 trap - EXIT
 mark_done "finished rc=$RC"
