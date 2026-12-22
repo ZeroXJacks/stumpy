@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Ara
+GenericName=Local AI agent
+Comment=A provider-agnostic AI agent for your terminal, with permissions and an audit log from the first run.
+Exec=ara ui
+Icon=ara
+Terminal=false
+Categories=Development;
+Keywords=ai;agent;llm;ollama;local;
+StartupNotify=false
