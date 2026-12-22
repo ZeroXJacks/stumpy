@@ -1,0 +1,26 @@
+name: ara ui run
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: box
+        run: |
+          nproc
+          free -m | head -2
+          df -h / | tail -1
+      - name: the run
+        env:
+          DEMO_BRANCH: ${{ github.ref_name }}
+        run: bash .devcontainer/run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ara-run
+          path: demo/
+          if-no-files-found: warn
