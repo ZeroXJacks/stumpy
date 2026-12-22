@@ -41,6 +41,10 @@ cd "$ROOT"
 cd demo/dl && ./install.sh && cd "$ROOT"
 export PATH="$HOME/.local/bin:$PATH"
 export WORK="$HOME/work"
+# the panes the run has to photograph (Tools, Add-ons, Permissions, Connections,
+# Settings) are the developer view of the same product; a person picks it in
+# Settings > Experience.
+ara config set mode dev || true
 ara --version 2>/dev/null || true
 
 # ---- the material the task works on --------------------------------------
