@@ -88,7 +88,7 @@ def send(page, text, limit=1500, tag="turn"):
     box.fill("")
     box.type(text, delay=2)
     time.sleep(0.4)
-    page.locator("#send").first.click()
+    page.locator("#send").first.click(timeout=60000)
     log(tag, "sent:", text[:100])
     return settle(page, limit=limit, tag=tag)
 
@@ -130,7 +130,7 @@ def main():
                     log("firstrun click err", str(e)[:120])
                 time.sleep(5)
             shot(page, "04-firstrun-after")
-            settle(page, limit=600, tag="hello")
+            settle(page, limit=1200, tag="hello")
         log("model chip:", page.evaluate("(document.querySelector('#chip-model-simple')||{}).innerText || (document.querySelector('#model')||{}).innerText || '?'"))
 
         # turn 1: the real task
